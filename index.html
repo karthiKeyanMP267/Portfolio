@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Time Converter</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/luxon@3/build/global/luxon.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            color: #fff;
+            background: url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=2070&auto=format&fit=crop') no-repeat center/cover fixed;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+
+        /* Navigation Bar */
+        nav {
+            background: rgba(0, 0, 0, 0.85);
+            padding: 1.2rem;
+            backdrop-filter: blur(10px);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            color: #00d4ff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .logo img {
+            width: 32px;
+            height: 32px;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            margin: 0 1.2rem;
+            font-size: 1rem;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-links a:hover {
+            color: #00d4ff;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 6rem 1rem;
+        }
+
+        header h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+
+        header p {
+            font-size: 1.3rem;
+            max-width: 600px;
+            margin: 0 auto;
+            font-weight: 300;
+        }
+
+        /* Main Content */
+        main {
+            max-width: 900px;
+            margin: 3rem auto;
+            padding: 0 1rem;
+            flex: 1;
+        }
+
+        .converter {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 2.5rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(5px);
+        }
+
+        .converter h2 {
+            color: #1e3c72;
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        .input-group {
+            margin-bottom: 1.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .time-input-group {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        label {
+            color: #1e3c72;
+            font-weight: 600;
+            font-size: 0.95rem;
+        }
+
+        input, select {
+            padding: 0.9rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease;
+            background: #fff;
+        }
+
+        input:focus, select:focus {
+            border-color: #00d4ff;
+            box-shadow: 0 0 8px rgba(0, 212, 255, 0.3);
+            outline: none;
+        }
+
+        .am-pm-select {
+            width: 100px;
+        }
+
+        button {
+            padding: 1rem;
+            background: linear-gradient(90deg, #00d4ff, #2a5298);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 212, 255, 0.4);
+        }
+
+        .google-btn {
+            background: #fff;
+            color: #333;
+            border: 1px solid #ccc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .google-btn img {
+            width: 20px;
+            height: 20px;
+        }
+
+        #result {
+            margin-top: 2rem;
+            font-size: 1.2rem;
+            color: #1e3c72;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        /* Image Section */
+        .image-section {
+            text-align: center;
+            margin: 3rem 0;
+        }
+
+        .image-section img {
+            max-width: 100%;
+            border-radius: 16px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+
+        .image-section img:hover {
+            transform: scale(1.02);
+        }
+
+        .image-section p {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: #e0e0e0;
+            font-weight: 300;
+        }
+
+        /* Popup Styles */
+        .popup {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .popup-content {
+            background: #fff;
+            padding: 2.5rem;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+            animation: fadeIn 0.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #1e3c72;
+            transition: color 0.3s ease;
+        }
+
+        .close-btn:hover {
+            color: #00d4ff;
+        }
+
+        .auth-form h2 {
+            color: #1e3c72;
+            font-size: 1.6rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            font-weight: 700;
+        }
+
+        /* Footer */
+        footer {
+            background: #1e3c72;
+            color: #e0e0e0;
+            text-align: center;
+            padding: 1.5rem;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2rem;
+            }
+
+            header p {
+                font-size: 1.1rem;
+            }
+
+            .nav-container {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .nav-links a {
+                margin: 0.5rem;
+            }
+
+            .time-input-group {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .am-pm-select {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header h1 {
+                font-size: 1.8rem;
+            }
+
+            header p {
+                font-size: 0.9rem;
+            }
+
+            .converter, .popup-content {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <a href="#" class="logo">
+                <img src="https://img.icons8.com/color/48/000000/clock.png" alt="Clock Icon">
+                Time Converter
+            </a>
+            <div class="nav-links">
+                <a href="#home">Home</a>
+                <a onclick="showPopup('sign-in-popup')">Sign In</a>
+                <a onclick="showPopup('sign-up-popup')">Sign Up</a>
+            </div>
+        </div>
+    </nav>
+
+    <header id="home">
+        <h1>Time Converter</h1>
+        <p>Seamlessly convert time across global time zones with precision and style.</p>
+    </header>
+
+    <main>
+        <section class="converter">
+            <h2>Convert Time</h2>
+            <div class="input-group">
+                <label for="time-input">Enter Time (HH:MM):</label>
+                <div class="time-input-group">
+                    <input type="text" id="time-input" placeholder="e.g., 02:30" />
+                    <select id="am-pm" class="am-pm-select">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-group">
+                <label for="from-country">From Country:</label>
+                <select id="from-country">
+                    <option value="United Kingdom (UTC)">United Kingdom (UTC)</option>
+                    <option value="India (IST)">India (IST)</option>
+                    <option value="United States - Eastern (EST/EDT)">United States - Eastern (EST/EDT)</option>
+                    <option value="United States - Pacific (PST/PDT)">United States - Pacific (PST/PDT)</option>
+                    <option value="France (CET/CEST)">France (CET/CEST)</option>
+                    <option value="Japan (JST)">Japan (JST)</option>
+                    <option value="Australia - Sydney (AEST/AEDT)">Australia - Sydney (AEST/AEDT)</option>
+                    <option value="United Arab Emirates (GST)">United Arab Emirates (GST)</option>
+                    <option value="Brazil (BRT)">Brazil (BRT)</option>
+                    <option value="South Africa (SAST)">South Africa (SAST)</option>
+                </select>
+            </div>
+            <div class="input-group">
+                <label for="to-country">To Country:</label>
+                <select id="to-country">
+                    <option value="United Kingdom (UTC)">United Kingdom (UTC)</option>
+                    <option value="India (IST)">India (IST)</option>
+                    <option value="United States - Eastern (EST/EDT)">United States - Eastern (EST/EDT)</option>
+                    <option value="United States - Pacific (PST/PDT)">United States - Pacific (PST/PDT)</option>
+                    <option value="France (CET/CEST)">France (CET/CEST)</option>
+                    <option value="Japan (JST)">Japan (JST)</option>
+                    <option value="Australia - Sydney (AEST/AEDT)">Australia - Sydney (AEST/AEDT)</option>
+                    <option value="United Arab Emirates (GST)">United Arab Emirates (GST)</option>
+                    <option value="America/Sao_Paulo">Brazil (BRT)</option>
+                    <option value="Africa/Johannesburg">South Africa (SAST)</option>
+                </select>
+            </div>
+            <button onclick="convertTime()">Convert</button>
+            <div id="result"></div>
+        </section>
+
+        <section class="image-section">
+            <img src="https://images.unsplash.com/photo-1508050919630-b135583b29ab?q=80&w=2071&auto=format&fit=crop" alt="World Clock">
+            <p>Connect across continents with ease!</p>
+        </section>
+    </main>
+
+    <!-- Sign In Popup -->
+    <div id="sign-in-popup" class="popup">
+        <div class="popup-content auth-form">
+            <span class="close-btn" onclick="closePopup('sign-in-popup')">×</span>
+            <h2>Sign In</h2>
+            <div class="input-group">
+                <label for="signin-username">Username or Google Email:</label>
+                <input type="text" id="signin-username" placeholder="Enter your username or Google email" required />
+            </div>
+            <div class="input-group">
+                <label for="signin-password">Password:</label>
+                <input type="password" id="signin-password" placeholder="Enter your password" required />
+            </div>
+            <button onclick="signIn()">Sign In</button>
+        </div>
+    </div>
+
+    <!-- Sign Up Popup -->
+    <div id="sign-up-popup" class="popup">
+        <div class="popup-content auth-form">
+            <span class="close-btn" onclick="closePopup('sign-up-popup')">×</span>
+            <h2>Sign Up</h2>
+            <div class="input-group">
+                <label for="signup-username">Username:</label>
+                <input type="text" id="signup-username" placeholder="Choose a username" required />
+            </div>
+            <div class="input-group">
+                <label for="signup-email">Email:</label>
+                <input type="email" id="signup-email" placeholder="Enter your email" required />
+            </div>
+            <div class="input-group">
+                <label for="signup-password">Password:</label>
+                <input type="password" id="signup-password" placeholder="Create a password" required />
+            </div>
+            <button onclick="signUp()">Sign Up</button>
+            <button class="google-btn" onclick="signUpWithGoogle()">
+                <img src="https://img.icons8.com/color/48/000000/google-logo.png" alt="Google Icon">
+                Sign Up with Google
+            </button>
+        </div>
+    </div>
+
+    <footer>
+        <p>© 2025 Time Converter. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const { DateTime } = luxon;
+
+        // Country to timezone mapping
+        const countryTimezones = {
+            'United Kingdom (UTC)': 'UTC',
+            'India (IST)': 'Asia/Kolkata',
+            'United States - Eastern (EST/EDT)': 'America/New_York',
+            'United States - Pacific (PST/PDT)': 'America/Los_Angeles',
+            'France (CET/CEST)': 'Europe/Paris',
+            'Japan (JST)': 'Asia/Tokyo',
+            'Australia - Sydney (AEST/AEDT)': 'Australia/Sydney',
+            'United Arab Emirates (GST)': 'Asia/Dubai',
+            'Brazil (BRT)': 'America/Sao_Paulo',
+            'South Africa (SAST)': 'Africa/Johannesburg'
+        };
+
+        function convertTime() {
+            const timeInput = document.getElementById('time-input').value.trim();
+            const amPm = document.getElementById('am-pm').value;
+            const fromCountry = document.getElementById('from-country').value;
+            const toCountry = document.getElementById('to-country').value;
+            const resultDiv = document.getElementById('result');
+
+            // Validate time format
+            if (!timeInput.match(/^\d{1,2}:\d{2}$/)) {
+                resultDiv.innerHTML = 'Please enter time in HH:MM format.';
+                return;
+            }
+
+            // Parse input time
+            let [hour, minute] = timeInput.split(':').map(Number);
+            if (hour < 1 || hour > 12 || minute < 0 || minute > 59) {
+                resultDiv.innerHTML = 'Please enter a valid time (1-12 for hours, 0-59 for minutes).';
+                return;
+            }
+
+            // Adjust for AM/PM
+            if (amPm === 'PM' && hour !== 12) hour += 12;
+            if (amPm === 'AM' && hour === 12) hour = 0;
+
+            try {
+                // Get current date in the source timezone
+                const fromZone = countryTimezones[fromCountry];
+                const now = DateTime.now().setZone(fromZone);
+
+                // Create DateTime object for the input time
+                const dateTimeInFromZone = DateTime.fromObject(
+                    {
+                        year: now.year,
+                        month: now.month,
+                        day: now.day,
+                        hour,
+                        minute
+                    },
+                    { zone: fromZone }
+                );
+
+                // Convert to target timezone
+                const toZone = countryTimezones[toCountry];
+                const dateTimeInToZone = dateTimeInFromZone.setZone(toZone);
+
+                // Format output
+                resultDiv.innerHTML = `${dateTimeInFromZone.toFormat('hh:mm a')} in ${fromCountry} is ${dateTimeInToZone.toFormat('hh:mm a')} in ${toCountry}.`;
+            } catch (error) {
+                resultDiv.innerHTML = 'Error converting time. Please try again.';
+                console.error(error);
+            }
+        }
+
+        function signUp() {
+            const username = document.getElementById('signup-username').value.trim();
+            const email = document.getElementById('signup-email').value.trim();
+            const password = document.getElementById('signup-password').value.trim();
+
+            if (!username || !email || !password) {
+                alert('Please fill in all fields.');
+                return;
+            }
+
+            // Check if username already exists
+            let users = JSON.parse(localStorage.getItem('users')) || {};
+            if (users[username]) {
+                alert('Username already exists. Please choose a different username.');
+                return;
+            }
+
+            // Store user data
+            users[username] = { email, password, isGoogle: false };
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert(`Sign Up successful with Username: ${username}`);
+            closePopup('sign-up-popup');
+        }
+
+        function signUpWithGoogle() {
+            const googleEmail = prompt('Please enter your Google email:');
+            if (!googleEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(googleEmail)) {
+                alert('Please enter a valid Google email.');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || {};
+            if (users[googleEmail]) {
+                alert('This Google email is already registered.');
+                return;
+            }
+
+            // Store Google user (no password required)
+            users[googleEmail] = { email: googleEmail, isGoogle: true };
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert(`Sign Up successful with Google Email: ${googleEmail}`);
+            closePopup('sign-up-popup');
+        }
+
+        function signIn() {
+            const username = document.getElementById('signin-username').value.trim();
+            const password = document.getElementById('signin-password').value.trim();
+
+            if (!username) {
+                alert('Please enter a username or Google email.');
+                return;
+            }
+
+            let users = JSON.parse(localStorage.getItem('users')) || {};
+            const user = users[username];
+
+            if (!user) {
+                alert('Username or Google email not found.');
+                return;
+            }
+
+            if (user.isGoogle) {
+                alert(`Sign In successful with Google Email: ${username}`);
+                closePopup('sign-in-popup');
+            } else {
+                if (!password) {
+                    alert('Please enter a password.');
+                    return;
+                }
+                if (user.password !== password) {
+                    alert('Incorrect password.');
+                    return;
+                }
+                alert(`Sign In successful with Username: ${username}`);
+                closePopup('sign-in-popup');
+            }
+        }
+
+        function showPopup(popupId) {
+            document.getElementById(popupId).style.display = 'flex';
+        }
+
+        function closePopup(popupId) {
+            document.getElementById(popupId).style.display = 'none';
+        }
+
+        // Close popup when clicking outside
+        document.querySelectorAll('.popup').forEach(popup => {
+            popup.addEventListener('click', (e) => {
+                if (e.target === popup) {
+                    popup.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
